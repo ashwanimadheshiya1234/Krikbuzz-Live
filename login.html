@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Krikbuzz Live</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #071426, #102d50);
+            padding: 20px;
+            color: white;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #14243a;
+            padding: 40px 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .logo {
+            text-align: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #b8c5d6;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #dce5f0;
+        }
+        
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #354b65;
+            border-radius: 8px;
+            background: #0d1b2c;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+        
+        input:focus {
+            border-color: #ffcc00;
+        }
+        
+        .password-box {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #ffcc00;
+            font-size: 12px;
+        }
+        
+        .forgot {
+            text-align: right;
+            margin-top: 10px;
+        }
+        
+        .forgot a,
+        .signup a {
+            color: #ffcc00;
+            text-decoration: none;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #ffcc00;
+            color: #102033;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #f0b900;
+        }
+        
+        .signup {
+            text-align: center;
+            margin-top: 25px;
+            color: #b8c5d6;
+            font-size: 14px;
+        }
+        
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #ffcc00;
+        }
+        
+        @media(max-width: 480px) {
+            .login-container {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">🏏 Krikbuzz Live</div>
+
+        <p class="subtitle">
+            Your Cricket. Your Passion. Live Updates.
+        </p>
+
+        <h2>Welcome Back!</h2>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-box">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+                    <span class="toggle-password" onclick="togglePassword()">SHOW</span>
+                </div>
+
+                <div class="forgot">
+                    <a href="/forgot-password">Forgot Password?</a>
+                </div>
+            </div>
+
+            <button type="submit" id="loginBtn">
+                Login
+            </button>
+
+            <p class="message" id="message"></p>
+
+        </form>
+
+        <div class="signup">
+            Don't have an account?
+            <a href="/signup">Create Account</a>
+        </div>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+            const password = document.getElementById("password");
+            const toggle = document.querySelector(".toggle-password");
+
+            if (password.type === "password") {
+                password.type = "text";
+                toggle.textContent = "HIDE";
+            } else {
+                password.type = "password";
+                toggle.textContent = "SHOW";
+            }
+        }
+
+        document.getElementById("loginForm").addEventListener("submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+                const message = document.getElementById("message");
+                const button = document.getElementById("loginBtn");
+                message.textContent = "Logging in...";
+                button.disabled = true;
+                try {
+                    const response = await fetch("/api/auth/login", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.detail || "Login failed");
+                    }
+
+                    if (data.access_token) {
+                        localStorage.setItem("access_token", data.access_token);
+                    }
+
+                    message.textContent = "Login successful!";
+
+                    setTimeout(() => {
+                        window.location.href = "/dashboard";
+                    }, 1000);
+
+                } catch (error) {
+                    message.textContent = error.message;
+                } finally {
+                    button.disabled = false;
+                }
+            });
+    </script>
+
+</body>
+
+</html>

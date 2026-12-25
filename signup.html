@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup | Krikbuzz Live</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #071426, #102d50);
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 430px;
+            background: #14243a;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .logo {
+            text-align: center;
+            font-size: 29px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #b8c5d6;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #354b65;
+            border-radius: 8px;
+            background: #0d1b2c;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+        
+        input:focus {
+            border-color: #ffcc00;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #ffcc00;
+            color: #102033;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #f0b900;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+        
+        .login {
+            text-align: center;
+            margin-top: 22px;
+            color: #b8c5d6;
+            font-size: 14px;
+        }
+        
+        a {
+            color: #ffcc00;
+            text-decoration: none;
+        }
+        
+        @media(max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">🏏 Krikbuzz Live</div>
+
+        <p class="subtitle">
+            Join the Ultimate Cricket Experience
+        </p>
+
+        <h2>Create Account</h2>
+
+        <form id="signupForm">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create password" minlength="8" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm your password" minlength="8" required>
+            </div>
+
+            <button type="submit" id="signupBtn">
+            Create Account
+        </button>
+
+            <p class="message" id="message"></p>
+
+        </form>
+
+        <div class="login">
+            Already have an account?
+            <a href="/login">Login Here</a>
+        </div>
+
+    </div>
+
+    <script>
+        const signupForm = document.getElementById("signupForm");
+
+        signupForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+
+            const message = document.getElementById("message");
+            const button = document.getElementById("signupBtn");
+
+            if (password !== confirmPassword) {
+                message.textContent = "Passwords do not match!";
+                return;
+            }
+
+            button.disabled = true;
+            message.textContent = "Creating your account...";
+
+            try {
+
+                const response = await fetch("/api/auth/signup", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const errorMessage = Array.isArray(data.detail) ?
+                        data.detail.map(item => item.msg).join(", ") :
+                        (data.detail || data.message || "Signup failed");
+
+                    throw new Error(errorMessage);
+                }
+
+                message.textContent =
+                    "Account created successfully! Redirecting to Login...";
+
+                message.style.color = "#22c55e";
+
+                setTimeout(function() {
+                    window.location.href = "/login";
+                }, 1500);
+
+            } catch (error) {
+
+                message.textContent = error.message;
+                message.style.color = "#ff6464";
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>

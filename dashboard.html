@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krikbuzz Live | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #081525;
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: #101f33;
+            padding: 18px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #26374b;
+        }
+        
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #ffad00;
+        }
+        
+        .logo span {
+            color: white;
+        }
+        
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user {
+            color: #cbd5e1;
+        }
+        
+        .logout {
+            background: #ffad00;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 35px 25px;
+        }
+        
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+        
+        .welcome p {
+            color: #9eafc3;
+            margin-bottom: 30px;
+        }
+        
+        .stats,
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+        
+        .stat-card,
+        .feature-card,
+        .match-card {
+            background: #14253b;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #263a52;
+        }
+        
+        .stat-card h3 {
+            color: #a8b7ca;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card h2 {
+            color: #ffad00;
+            font-size: 30px;
+        }
+        
+        .section-title {
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #a8b7ca;
+            background: #14253b;
+            border-radius: 12px;
+            border: 1px solid #263a52;
+            margin-bottom: 30px;
+        }
+        
+        .feature-card .icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 10px;
+            color: #ffad00;
+        }
+        
+        .feature-card p {
+            color: #a8b7ca;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .message {
+            color: #ffad00;
+            margin-bottom: 20px;
+        }
+        
+        #chatMessages {
+            height: 250px;
+            overflow-y: auto;
+            background: #081525;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        #chatForm {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #chatInput {
+            flex: 1;
+            padding: 13px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+        }
+        
+        #chatForm button {
+            background: #ffad00;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            color: #8293a8;
+            border-top: 1px solid #26374b;
+        }
+        
+        @media(max-width: 700px) {
+            .stats,
+            .features {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                padding: 15px;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            .welcome h1 {
+                font-size: 24px;
+            }
+            #chatForm {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">🏏 Krikbuzz <span>Live</span></div>
+
+        <div class="nav-right">
+            <span class="user" id="navUser">Loading...</span>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h1 id="welcomeUser">Welcome Back! 👋</h1>
+            <p>Your Cricket. Your Passion. Live Updates.</p>
+            <p id="userEmail" style="margin-top:-15px;"></p>
+        </section>
+
+        <p class="message" id="message"></p>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>🏏 Live Matches</h3>
+                <h2 id="liveMatches">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>🏆 Total Matches</h3>
+                <h2 id="totalMatches">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>👤 Account Status</h3>
+                <h2 id="accountStatus" style="font-size:22px;">Loading</h2>
+            </div>
+
+        </section>
+
+        <!-- AI PREDICTIONS SECTION -->
+
+        <h2 class="section-title">🤖 AI Cricket Predictions</h2>
+
+        <div class="match-card" style="margin-bottom:35px;">
+
+            <h3 style="color:#ffad00;margin-bottom:20px;">
+                Create Match Prediction
+            </h3>
+
+            <label>Select Match</label>
+            <select id="predictionMatch" style="width:100%;padding:12px;margin:10px 0 20px;border-radius:6px;">
+        <option value="">Select Match ID</option>
+    </select>
+
+            <label>Predicted Winner</label>
+            <input type="text" id="predictedWinner" placeholder="Enter team name" style="width:100%;padding:12px;margin:10px 0 20px;border-radius:6px;">
+
+            <label>Confidence (0 to 1)</label>
+            <input type="number" id="predictionConfidence" min="0" max="1" step="0.01" value="0.85" style="width:100%;padding:12px;margin:10px 0 20px;border-radius:6px;">
+
+            <button onclick="submitPrediction()" style="background:#ffad00;padding:12px 22px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;">
+        Generate Prediction
+    </button>
+
+            <p id="predictionMessage" style="margin-top:15px;"></p>
+
+            <h3 style="margin-top:25px;color:#ffad00;">
+                Prediction History
+            </h3>
+
+            <div id="predictionResults" style="margin-top:15px;">
+                Select a match to view predictions.
+            </div>
+
+        </div>
+
+        <div class="empty">
+            <h3>No Live Match Data Available</h3>
+            <p>Live match updates will appear here.</p>
+        </div>
+
+        <!-- LIVE CHAT -->
+
+        <h2 class="section-title">💬 Live Cricket Chat</h2>
+
+        <div class="match-card" style="margin-bottom:35px;">
+
+            <div id="chatMessages">
+                <p style="color:#9eafc3;">Connecting to chat...</p>
+            </div>
+
+            <form id="chatForm">
+
+                <input type="text" id="chatInput" placeholder="Type your message..." required maxlength="500">
+
+                <button type="submit">Send</button>
+
+            </form>
+
+            <p id="chatStatus" style="color:#9eafc3;margin-top:10px;">
+                Connecting...
+            </p>
+
+        </div>
+
+        <h2 class="section-title">🚀 Explore Krikbuzz Live</h2>
+
+        <section class="features">
+
+            <div class="feature-card">
+                <div class="icon">🏏</div>
+                <h3>Live Scores</h3>
+                <p>Follow live cricket scores and match updates.</p>
+            </div>
+
+            <div class="feature-card" onclick="window.location.href='/docs' " style="cursor:pointer;">
+
+                <div class="icon">🤖</div>
+                <h3>AI Predictions</h3>
+                <p>Explore AI-powered cricket match predictions.</p>
+
+            </div>
+
+            <div class="feature-card" onclick="window.location.href='/docs'" style="cursor:pointer;">
+
+                <div class="icon">📊</div>
+                <h3>Match Analytics</h3>
+                <p>Analyze cricket matches and performance statistics.</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 Krikbuzz Live | All Rights Reserved
+    </footer>
+
+    <script>
+        async function loadDashboard() {
+
+            const token = localStorage.getItem("access_token");
+
+            if (!token) {
+                window.location.href = "/login";
+                return;
+            }
+
+            try {
+
+                const response = await fetch("/api/auth/me", {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem("access_token");
+                    window.location.href = "/login";
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Unable to load profile");
+                }
+
+                const user = data.user;
+
+                if (!user) {
+                    throw new Error("User details not found");
+                }
+
+                document.getElementById("navUser").textContent =
+                    "Hello, " + user.name;
+
+                document.getElementById("welcomeUser").textContent =
+                    "Welcome Back, " + user.name + "! 👋";
+
+                document.getElementById("userEmail").textContent =
+                    user.email;
+
+                document.getElementById("accountStatus").textContent =
+                    user.is_active ? "Active" : "Inactive";
+
+                document.getElementById("message").textContent =
+                    "Profile loaded successfully!";
+
+                document.getElementById("message").style.color = "#22c55e";
+
+            } catch (error) {
+
+                document.getElementById("message").textContent =
+                    error.message;
+
+                document.getElementById("message").style.color = "#ff6464";
+
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("access_token");
+            window.location.href = "/login";
+        }
+
+        loadDashboard();
+    </script>
+
+    <script src="/static/js/dashboard.js"></script>
+
+</body>
+
+</html>
